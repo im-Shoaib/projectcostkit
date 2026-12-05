@@ -572,7 +572,7 @@
       var pre = '/';
       var body = '<section class="page-head"><div class="wrap-narrow"><h1>That page is not here</h1><p class="post-lead">The link may be old or mistyped. Try a search, or pick one of the newest guides below.</p>' +
         '<p><button type="button" class="btn btn-tape" data-search-open>Search the site</button> <a class="btn btn-ghost" href="/">Go to the home page</a></p></div></section>' +
-        '<section class="section wrap"><div class="grid grid-3">' + live.slice(0, 3).map(function (p) { return card(p, pre); }).join('') + '</div></section>';
+        '<section class="section wrap"><div class="grid grid-3">' + live.filter(function (p) { return !p.series; }).slice(0, 3).map(function (p) { return card(p, pre); }).join('') + '</div></section>';
       files['404.html'] = layout({ path: '404.html', rootRelative: true, noCanonical: true, title: 'Page not found | ' + site.name, description: site.description, body: body, noindex: true, bodyClass: 'is-404' });
     }
 
