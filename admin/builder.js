@@ -597,7 +597,22 @@
             (catName(p.category) ? '<category>' + esc(catName(p.category)) + '</category>' : '') + '</item>';
         }).join('') + '</channel></rss>\n';
 
-      files['robots.txt'] = 'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /content/\n\nSitemap: ' + abs('sitemap.xml') + '\n';
+      // Pinterest auto-publish: one RSS feed per category board, newest posts first,
+      // with the tall pin image (p.pinImage) as the item image, falling back to the cover.
+      (site.categories || []).forEach(function (c) {
+        var items = live.filter(function (p) { return !p.series && p.category === c.slug; }).slice(0, 3);
+        files['pinterest/' + c.slug + '.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>' +
+          '<title>' + esc(site.name + ': ' + c.name) + '</title><link>' + esc(abs(catPath(c))) + '</link><description>' + esc(c.description || '') + '</description><language>' + esc(site.language || 'en') + '</language>' +
+          items.map(function (p) {
+            var img = abs(String(p.pinImage || (p.cover && p.cover.src) || site.ogDefault || 'assets/img/og-default.png').replace(/^\//, ''));
+            var link = abs(postPath(p)) + '?utm_source=pinterest&utm_medium=rss';
+            return '<item><title>' + esc(p.pinTitle || p.seoTitle || p.title) + '</title><link>' + esc(link) + '</link><guid isPermaLink="false">pin-' + esc(p.slug) + '</guid><pubDate>' + rfc822(p.date) + '</pubDate>' +
+              '<description>' + esc(p.description || '') + '</description>' +
+              '<enclosure url="' + esc(img) + '" length="0" type="image/jpeg"/><media:content url="' + esc(img) + '" medium="image" type="image/jpeg"/></item>';
+          }).join('') + '</channel></rss>\n';
+      });
+
+      files['robots.txt'] ='User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /content/\n\nSitemap: ' + abs('sitemap.xml') + '\n';
 
       files['manifest.webmanifest'] = JSON.stringify({
         name: site.name, short_name: site.shortName || site.name, start_url: './', display: 'standalone',
