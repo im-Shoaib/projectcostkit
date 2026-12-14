@@ -1,6 +1,6 @@
 // Builds "Cost to Paint a House Exterior in <State> (2026)" pages from sourced state data.
 const fs = require('fs');
-const SITE = '/home/claude/projectcostkit';
+const SITE = require('path').resolve(__dirname, '..', '..');
 const US = 23.75, LO = 1.5, HI = 4, LABOR = 0.8;
 const ONET = abbr => `https://www.onetonline.org/link/localwages/47-2141.00?st=${abbr}`;
 const SRC = {
@@ -228,6 +228,8 @@ ${s.licSrc.map(x => '- ' + x).join('\n')}${s.licSrc.length ? '\n' : ''}- ${RRP_O
     body, _desc: desc.length, _hub: { name: s.name, slug: slugOf(s), lo, hi, r2 }
   };
 });
+module.exports = { STATES, SRC, LOCAL, RRP_OWN, ONET, US, LABOR, factor, money, cents, pct };
+if (require.main !== module) return;
 for (const p of posts) {
   const { _desc, _hub } = p; delete p._desc; delete p._hub;
   if (_desc < 110 || _desc > 160) console.log('DESC LEN', p.slug, _desc);

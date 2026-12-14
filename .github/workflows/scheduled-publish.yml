@@ -30,4 +30,10 @@ jobs:
           else
             git commit -m "Scheduled publish $(date +%F)"
             git push
+            echo "PUBLISHED=1" >> "$GITHUB_ENV"
           fi
+      - name: Tell Bing about new pages (IndexNow)
+        if: env.PUBLISHED == '1'
+        run: |
+          sleep 120   # give GitHub Pages time to deploy first
+          git diff --name-only HEAD~1 HEAD | node admin/scripts/indexnow.js

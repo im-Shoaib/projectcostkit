@@ -180,7 +180,8 @@ def money(x):
 
 def design_state(slug, shift=0.0):
     p = load(slug)
-    state = re.search(r'Exterior in (.+?) \(', p['title']).group(1)
+    state = re.search(r'(?:Exterior|Interior) in (.+?) \(', p['title']).group(1)
+    inside = 'Interior' in p['title']
     lo, hi = p['tool']['defaults']['lo'], p['tool']['defaults']['hi']
     cat = CATS[p['category']]
     img = Image.new('RGB', (W, H), NAVY)
@@ -193,13 +194,13 @@ def design_state(slug, shift=0.0):
         d.line((0, y, W, y), fill=(30, 60, 92))
     chip(d, cat['name'], hexrgb(cat['color']), 50, 610)
     tape(d, 700, 740)
-    d.text((70, 840), 'Exterior painting cost in 2026', font=font(600, 32), fill=TAPE, anchor='ls')
+    d.text((70, 840), ('Interior' if inside else 'Exterior') + ' painting cost in 2026', font=font(600, 32), fill=TAPE, anchor='ls')
     fs = font(700, 108 if d.textlength(state, font=font(700, 108)) <= 860 else 86)
     d.text((66, 868), state, font=fs, fill=WHITE, anchor='lt')
     price = money(2000 * lo) + ' to ' + money(2000 * hi)
     d.text((70, 1030), price, font=font(700, 78), fill=TAPE, anchor='lt')
-    d.text((70, 1140), 'to paint a 2,000 sq ft house', font=font(500, 34), fill=WHITE, anchor='lt')
-    d.text((70, 1200), '${:.2f} to ${:.2f} per sq ft, plus metro prices'.format(lo, hi), font=font(400, 30), fill=SOFT, anchor='lt')
+    d.text((70, 1140), 'to paint the inside of a 2,000 sq ft home' if inside else 'to paint a 2,000 sq ft house', font=font(500, 34), fill=WHITE, anchor='lt')
+    d.text((70, 1200), ('${:.2f} to ${:.2f} per sq ft, plus room prices' if inside else '${:.2f} to ${:.2f} per sq ft, plus metro prices').format(lo, hi), font=font(400, 30), fill=SOFT, anchor='lt')
     footer(img, d, 1404)
     out = os.path.join(ROOT, 'assets/img/pins', slug + '.jpg')
     img.save(out, quality=86, optimize=True, progressive=True)

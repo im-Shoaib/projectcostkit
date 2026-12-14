@@ -282,6 +282,31 @@
     }
   };
 
+  CALCS['interior-cost'] = {
+    title: 'Interior painting cost estimator', icon: 'room',
+    fields: [
+      { id: 'home', label: 'Home size (floor area)', fam: 'area', def: { imp: 2000, met: 185 } },
+      { id: 'lo', label: 'Low rate', fam: 'perArea', money: true, def: { imp: 2, met: 22 } },
+      { id: 'hi', label: 'High rate', fam: 'perArea', money: true, def: { imp: 6, met: 65 } },
+      { id: 'quote', label: 'A quote you received (optional)', type: 'money', def: 0, min: 0 }
+    ],
+    compute: function (v, f) {
+      if (v.hi < v.lo) return { error: 'The high rate is lower than the low rate. Swap them.' };
+      var lo = v.home * v.lo, hi = v.home * v.hi, mid = (lo + hi) / 2;
+      var rows = [['Home size', f.area(v.home)], ['Middle of the range', f.money(mid, 0)]];
+      if (v.quote > 0) {
+        var where = v.quote < lo ? 'Below the usual range. Ask which rooms and surfaces are included.' : v.quote > hi ? 'Above the usual range. Ask for a room-by-room breakdown.' : 'Inside the usual range.';
+        rows.push(['Your quote', f.money(v.quote, 0)]);
+        rows.push(['How it compares', where, 'total']);
+      }
+      return {
+        main: { label: 'Typical cost to paint the inside', value: f.money(lo, 0) + ' to ' + f.money(hi, 0), sub: 'Based on the rates you entered' },
+        rows: rows,
+        note: 'Default rates are $2 to $6 per square foot of floor area, from Angi\'s 2026 data. Walls only sit near the low end; ceilings, trim and repairs push toward the top.'
+      };
+    }
+  };
+
   CALCS.primer = {
     title: 'Primer calculator', icon: 'primer',
     fields: [

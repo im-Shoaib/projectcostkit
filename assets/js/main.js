@@ -177,4 +177,17 @@
       Array.prototype.forEach.call(waForm.elements.plan.options, function (o) { if (o.text.indexOf(want) === 0) o.selected = true; });
     });
   }
+
+  // "Copy code" for the embed box under calculators
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copy-from]');
+    if (!b) return;
+    var ta = document.getElementById(b.getAttribute('data-copy-from'));
+    if (!ta) return;
+    var label = b.textContent;
+    function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = label; }, 1800); }
+    ta.focus(); ta.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { try { document.execCommand('copy'); done(); } catch (err) {} });
+    else { try { document.execCommand('copy'); done(); } catch (err) {} }
+  });
 })();

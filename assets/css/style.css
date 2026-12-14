@@ -450,6 +450,19 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .calc-compact .calc-form, .calc-compact .calc-out { padding: 16px 18px; }
 .hero .calc { border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 80px -24px rgba(0, 0, 0, .7), 0 16px 32px -12px rgba(0, 0, 0, .45); }
 
+/* embed box under calculators, and the embed page itself */
+.embed-box { margin: 12px 4px 0; font-size: .92rem; color: var(--muted); }
+.embed-box summary { cursor: pointer; display: inline-block; padding: 4px 0; font-weight: 600; color: var(--ink-soft); }
+.embed-box summary:hover { color: var(--ink); }
+.embed-box[open] { padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-xs); }
+.embed-box p { margin: 8px 0 10px; }
+.embed-box textarea { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 400 .8rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+.embed-box .btn { margin-top: 10px; min-height: 38px; padding: 7px 16px; font-size: .88rem; }
+.is-embed { background: transparent; padding: 2px; }
+.is-embed .calc { box-shadow: var(--shadow-sm); }
+.embed-credit { margin: 10px 4px 4px; font-size: .85rem; color: var(--muted); }
+.embed-credit a { font-weight: 600; }
+
 /* quote builder */
 .quote-items { display: grid; gap: 8px; }
 .q-row { display: grid; grid-template-columns: 1fr 90px 120px 46px; gap: 8px; align-items: end; }

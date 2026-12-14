@@ -391,7 +391,8 @@
       if (p.tool) {
         hero = '<section class="calc-shell" id="calculator" aria-label="' + esc(p.tool.name) + '">' +
           '<div class="calc" data-calc="' + esc(p.tool.id) + '"' + (p.tool.defaults ? ' data-defaults="' + esc(JSON.stringify(p.tool.defaults)) + '" data-store="' + esc(p.slug) + '"' : '') + (p.tool.note ? ' data-note="' + esc(p.tool.note) + '"' : '') + '><template class="calc-ico">' + icon(p.tool.icon || 'calc') + '</template><p class="calc-loading">Loading the ' + esc(p.tool.name.toLowerCase()) + '...</p>' +
-          '<noscript><p class="calc-loading">This calculator needs JavaScript. The guide below explains the math step by step, so you can also work it out by hand.</p></noscript></div></section>';
+          '<noscript><p class="calc-loading">This calculator needs JavaScript. The guide below explains the math step by step, so you can also work it out by hand.</p></noscript></div>' +
+          (p.series ? '' : embedBox(p)) + '</section>';
       } else {
         hero = '<figure class="post-cover">' + coverFigure(p, pre, { eager: true }) + '</figure>';
       }
@@ -625,8 +626,40 @@
       })) + '\n';
     }
 
+    /* --- embeddable calculators --- */
+    function embedSnippet(p) {
+      var src = abs('embed/' + p.slug + '/');
+      return '<iframe src="' + src + '" title="' + esc(p.tool.name) + '" width="100%" height="700" loading="lazy" style="border:0;width:100%;max-width:820px"></iframe>\n' +
+        '<p style="margin:6px 0 0;font:14px/1.4 sans-serif"><a href="' + abs(postPath(p)) + '">' + esc(p.tool.name) + '</a> by ProjectCostKit</p>\n' +
+        '<script>window.addEventListener("message",function(e){if(e.origin!=="' + baseUrl + '"||!e.data||!e.data.pckHeight)return;var f=document.querySelectorAll("iframe");for(var i=0;i<f.length;i++)if(f[i].contentWindow===e.source)f[i].style.height=e.data.pckHeight+"px"});<\/script>';
+    }
+    function embedBox(p) {
+      var id = 'embed-' + p.slug;
+      return '<details class="embed-box"><summary>Add this calculator to your website</summary>' +
+        '<p>Free for blogs, contractors and anyone else. Paste this code into your page and the calculator stays up to date on its own.</p>' +
+        '<label class="sr" for="' + id + '">Embed code</label><textarea id="' + id + '" readonly rows="5" spellcheck="false">' + esc(embedSnippet(p).replace(/<\\\/script>/g, '</script>')) + '</textarea>' +
+        '<button type="button" class="btn btn-ghost" data-copy-from="' + id + '">Copy code</button></details>';
+    }
+    function embedPage(p) {
+      var path = 'embed/' + p.slug + '/index.html';
+      var pre = pathPrefix('embed/' + p.slug + '/');
+      var css = cssRaw.replace(/url\(\/assets\//g, 'url(' + pre + 'assets/');
+      var html = '<!doctype html><html lang="' + esc(site.language || 'en') + '" data-root="' + pre + '" data-theme="light"><head>' +
+        '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<title>' + esc(p.tool.name + ' | ' + site.name) + '</title>' +
+        '<meta name="robots" content="noindex, follow"><link rel="canonical" href="' + esc(abs(postPath(p))) + '">' +
+        '<style>' + css + '</style></head><body class="is-embed"><h1 class="sr">' + esc(p.tool.name) + '</h1>' +
+        '<div class="calc" data-calc="' + esc(p.tool.id) + '"' + (p.tool.defaults ? ' data-defaults="' + esc(JSON.stringify(p.tool.defaults)) + '" data-store="embed-' + esc(p.slug) + '"' : '') + (p.tool.note ? ' data-note="' + esc(p.tool.note) + '"' : '') + '><template class="calc-ico">' + icon(p.tool.icon || 'calc') + '</template><p class="calc-loading">Loading the ' + esc(p.tool.name.toLowerCase()) + '...</p></div>' +
+        '<p class="embed-credit"><a href="' + esc(abs(postPath(p))) + '?utm_source=embed&amp;utm_medium=referral" target="_blank" rel="noopener">' + esc(p.tool.name) + '</a> by ProjectCostKit. See the full guide and worked example.</p>' +
+        '<script src="' + pre + 'assets/js/calc.js" defer></script>' +
+        '<script>(function(){function s(){try{parent.postMessage({pckHeight:document.documentElement.scrollHeight},"*")}catch(e){}}window.addEventListener("load",s);if(window.ResizeObserver)new ResizeObserver(s).observe(document.body);setTimeout(s,800);setTimeout(s,2500)})()</script>' +
+        '</body></html>';
+      files[path] = html;
+    }
+
     /* run everything */
     live.forEach(articlePage);
+    live.filter(function (p) { return p.tool && !p.series; }).forEach(embedPage);
     homePages();
     categoryPages();
     toolsPage();
