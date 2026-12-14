@@ -415,8 +415,13 @@
       var relHtml = rel.length ? '<section class="keep-reading wrap" aria-labelledby="kr-h"><h2 id="kr-h">Keep reading</h2><div class="grid grid-3">' +
         rel.map(function (q) { return card(q, pre); }).join('') + '</div></section>' : '';
       var body = '<article class="post" style="--c:' + esc(catColor(p.category)) + '">' +
-        '<header class="post-head wrap-post">' + crumbs + '<h1>' + esc(p.title) + '</h1>' +
-        (p.description ? '<p class="post-lead">' + esc(p.description) + '</p>' : '') + meta + '</header>' +
+        (p.tool && p.cover && p.cover.src
+          ? '<header class="post-head wrap-post has-thumb"><div class="post-head-text">' + crumbs + '<h1>' + esc(p.title) + '</h1>' +
+            (p.description ? '<p class="post-lead">' + esc(p.description) + '</p>' : '') + meta + '</div>' +
+            '<figure class="post-head-img">' + coverFigure(p, pre, { eager: true, sizes: '(max-width: 1000px) 100vw, 420px' }) +
+            '<figcaption class="post-head-tag">' + icon(p.tool.icon || 'calc') + '<span>Free calculator</span></figcaption></figure></header>'
+          : '<header class="post-head wrap-post">' + crumbs + '<h1>' + esc(p.title) + '</h1>' +
+            (p.description ? '<p class="post-lead">' + esc(p.description) + '</p>' : '') + meta + '</header>') +
         '<div class="post-hero wrap-post' + (p.tool ? ' is-calc' : '') + '">' + hero + '</div>' +
         '<div class="post-layout wrap">' +
         '<div class="post-main">' + takeaways + (toc ? '<div class="toc-inline">' + toc + '</div>' : '') +
@@ -648,10 +653,17 @@
     }
     function embedBox(p) {
       var id = 'embed-' + p.slug;
-      return '<details class="embed-box"><summary>Add this calculator to your website</summary>' +
-        '<p>Free for blogs, contractors and anyone else. Paste this code into your page and the calculator stays up to date on its own.</p>' +
-        '<label class="sr" for="' + id + '">Embed code</label><textarea id="' + id + '" readonly rows="5" spellcheck="false">' + esc(embedSnippet(p).replace(/<\\\/script>/g, '</script>')) + '</textarea>' +
-        '<button type="button" class="btn btn-ghost" data-copy-from="' + id + '">Copy code</button></details>';
+      var pre = pathPrefix(postPath(p));
+      return '<details class="embed-box">' +
+        '<summary><span class="embed-ico">' + icon('code') + '</span>' +
+        '<span class="embed-sum"><strong>Put this calculator on your website</strong><small>Free for blogs and business sites. One copy and paste, and it stays up to date on its own.</small></span>' +
+        '<span class="btn btn-ghost embed-toggle"><span class="t-closed">Get the code</span><span class="t-open">Hide the code</span></span></summary>' +
+        '<div class="embed-body">' +
+        '<ol class="embed-steps"><li><strong>Copy</strong> the code below.</li><li><strong>Paste</strong> it into an HTML or custom code block on your page. It works with WordPress, Wix, Squarespace, Webflow and plain HTML.</li><li><strong>Publish.</strong> The calculator fits your page width and resizes itself.</li></ol>' +
+        '<label class="sr" for="' + id + '">Embed code</label><textarea id="' + id + '" readonly rows="4" spellcheck="false">' + esc(embedSnippet(p)) + '</textarea>' +
+        '<div class="embed-actions"><button type="button" class="btn btn-tape" data-copy-from="' + id + '">Copy code</button>' +
+        '<a class="btn btn-ghost" href="' + pre + 'embed/' + p.slug + '/" target="_blank" rel="noopener">Preview</a></div>' +
+        '<p class="embed-terms">Free to use. Please keep the small credit link under the calculator.</p></div></details>';
     }
     function embedPage(p) {
       var path = 'embed/' + p.slug + '/index.html';
