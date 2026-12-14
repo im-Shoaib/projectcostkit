@@ -319,9 +319,20 @@
     }
 
     function toolTile(p, pre) {
-      return '<a class="tool-tile" href="' + pre + postPath(p) + '" style="--c:' + esc(catColor(p.category)) + '">' +
-        '<span class="tool-ico">' + icon(p.tool.icon || 'calc') + '</span>' +
-        '<span class="tool-text"><strong>' + esc(p.tool.name) + '</strong><small>' + esc(p.tool.short || '') + '</small></span></a>';
+      var c = p.cover;
+      var media = c && c.src ? '<span class="tool-media"><img src="' + pre + String(c.src600 || c.src).replace(/^\//, '') + '" alt="" width="600" height="338" loading="lazy" decoding="async"></span>' : '';
+      return '<a class="tool-tile' + (media ? ' has-media' : '') + '" href="' + pre + postPath(p) + '" style="--c:' + esc(catColor(p.category)) + '">' + media +
+        '<span class="tool-body"><span class="tool-ico">' + icon(p.tool.icon || 'calc') + '</span>' +
+        '<span class="tool-text"><strong>' + esc(p.tool.name) + '</strong><small>' + esc(p.tool.short || '') + '</small></span></span></a>';
+    }
+    function headPhoto(img, pre) {
+      if (!img || !img.src) return { html: '', cls: '', preload: null };
+      var big = pre + img.src.replace(/^\//, ''), small = img.src600 ? pre + img.src600.replace(/^\//, '') : big;
+      var srcset = small + ' 600w, ' + big + ' ' + (img.w || 1200) + 'w';
+      return {
+        html: '<img class="page-head-bg" src="' + big + '" srcset="' + srcset + '" sizes="100vw" alt="" width="' + (img.w || 1200) + '" height="' + (img.h || 675) + '" fetchpriority="high" decoding="async">',
+        cls: ' has-photo', preload: { href: big, srcset: srcset, sizes: '100vw' }
+      };
     }
 
     function pagination(cur, total, pre, basePath) {
@@ -506,7 +517,8 @@
         var list = listed.filter(function (p) { return p.category === c.slug; });
         var ctools = list.filter(function (p) { return p.tool; });
         var guides = list.filter(function (p) { return !p.tool; });
-        var body = '<section class="page-head" style="--c:' + esc(c.color) + '"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li></ol></nav>' +
+        var hp = headPhoto(c.heroImage, pre);
+        var body = '<section class="page-head' + hp.cls + '" style="--c:' + esc(c.color) + '">' + hp.html + '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li></ol></nav>' +
           '<div class="page-head-row"><span class="topic-ico big">' + icon(c.icon || 'calc') + '</span><div><h1>' + esc(c.title || c.name) + '</h1><p>' + esc(c.description || '') + '</p></div></div></div></section>';
         if (ctools.length) body += '<section class="section wrap" aria-labelledby="ct-h"><div class="section-head"><div><h2 id="ct-h">Calculators</h2></div></div><div class="tool-grid">' + ctools.map(function (p) { return toolTile(p, pre); }).join('') + '</div></section>';
         body += '<section class="section wrap" aria-labelledby="ca-h"><div class="section-head"><div><h2 id="ca-h">All ' + esc(c.name.toLowerCase()) + ' guides</h2></div></div><div class="grid grid-3">' + list.map(function (p) { return card(p, pre); }).join('') + '</div></section>';
@@ -515,7 +527,7 @@
           '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title || c.name, description: c.description, url: abs(path),
           mainEntity: { '@type': 'ItemList', itemListElement: list.map(function (p, i) { return { '@type': 'ListItem', position: i + 1, url: abs(postPath(p)), name: p.title }; }) }
         }, crumbsLd([{ name: 'Home', url: baseUrl + '/' }, { name: c.name, url: abs(path) }])];
-        files[path + 'index.html'] = layout({ path: path, title: (c.seoTitle || c.title || c.name) + ' | ' + site.name, description: c.description, body: body, ld: ld, active: 'cat:' + c.slug, bodyClass: 'is-topic' });
+        files[path + 'index.html'] = layout({ path: path, title: (c.seoTitle || c.title || c.name) + ' | ' + site.name, description: c.description, body: body, ld: ld, active: 'cat:' + c.slug, bodyClass: 'is-topic', preloadImage: hp.preload });
       });
     }
 
@@ -525,7 +537,8 @@
       var path = 'tools/';
       var pre = pathPrefix(path);
       var t = site.toolsPage || {};
-      var body = '<section class="page-head"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li></ol></nav>' +
+      var hp = headPhoto(t.heroImage, pre);
+      var body = '<section class="page-head' + hp.cls + '">' + hp.html + '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li></ol></nav>' +
         '<div class="page-head-row"><span class="topic-ico big">' + icon('calc') + '</span><div><h1>' + esc(t.title || 'All calculators') + '</h1><p>' + esc(t.text || '') + '</p></div></div></div></section>';
       liveCats.forEach(function (c) {
         var ct = tools.filter(function (p) { return p.category === c.slug; });
@@ -537,7 +550,7 @@
         '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.title || 'All calculators', url: abs(path),
         mainEntity: { '@type': 'ItemList', itemListElement: tools.map(function (p, i) { return { '@type': 'ListItem', position: i + 1, url: abs(postPath(p)), name: p.tool.name }; }) }
       }, crumbsLd([{ name: 'Home', url: baseUrl + '/' }, { name: t.title || 'All calculators', url: abs(path) }])];
-      files[path + 'index.html'] = layout({ path: path, title: (t.seoTitle || 'All calculators') + ' | ' + site.name, description: t.description || site.description, body: body, ld: ld, active: 'tools', bodyClass: 'is-tools' });
+      files[path + 'index.html'] = layout({ path: path, title: (t.seoTitle || 'All calculators') + ' | ' + site.name, description: t.description || site.description, body: body, ld: ld, active: 'tools', bodyClass: 'is-tools', preloadImage: hp.preload });
     }
 
     /* --- plain pages --- */

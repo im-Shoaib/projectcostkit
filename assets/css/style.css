@@ -166,6 +166,41 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .tool-text strong { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
 .tool-text small { color: var(--muted); font-size: .86rem; }
 
+/* tool tiles with a photo: calculator cards */
+.tool-tile.has-media { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-radius: 16px; }
+.tool-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
+.tool-media::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, rgba(8, 20, 32, .25)); pointer-events: none; }
+.tool-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.tool-tile.has-media:hover .tool-media img { transform: scale(1.05); }
+.tool-body { display: flex; gap: 14px; align-items: center; }
+.tool-tile.has-media .tool-body { position: relative; align-items: flex-start; padding: 0 18px 18px; }
+.tool-tile.has-media .tool-ico { width: 48px; height: 48px; margin-top: -24px; background: var(--c); color: #fff; box-shadow: 0 0 0 4px var(--surface), 0 8px 16px -8px color-mix(in srgb, var(--c) 80%, #000); }
+.tool-tile.has-media .tool-text { padding-top: 12px; }
+[data-theme="dark"] .tool-tile.has-media .tool-ico { color: #fff; background: var(--c); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tool-tile.has-media .tool-ico { color: #fff; background: var(--c); } }
+@media (max-width: 600px) {
+  .tool-grid:has(.has-media) { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tool-tile.has-media .tool-body { flex-direction: column; gap: 0; padding: 0 12px 14px; }
+  .tool-tile.has-media .tool-ico { width: 40px; height: 40px; margin-top: -20px; border-radius: 11px; }
+  .tool-tile.has-media .tool-ico .ico { width: 20px; height: 20px; }
+  .tool-tile.has-media .tool-text { padding-top: 8px; }
+  .tool-tile.has-media .tool-text strong { font-size: .94rem; line-height: 1.3; }
+  .tool-tile.has-media .tool-text small { font-size: .8rem; }
+}
+
+/* page heads with a photo (category and tools pages) */
+.page-head.has-photo { padding: 76px 0 68px; border-bottom: 0; background: var(--hero); color: #fff; }
+.page-head.has-photo::before { z-index: 1; -webkit-mask-image: none; mask-image: none; background: linear-gradient(90deg, rgba(9, 25, 41, .94) 0%, rgba(9, 25, 41, .82) 42%, rgba(9, 25, 41, .38) 100%), linear-gradient(0deg, rgba(9, 25, 41, .55), transparent 45%); }
+.page-head.has-photo > .wrap { position: relative; z-index: 2; }
+.page-head > .page-head-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+.page-head.has-photo h1 { color: #fff; }
+.page-head.has-photo p { color: #C9D7E5; }
+.page-head.has-photo .crumbs a { color: #C9D7E5; }
+.page-head.has-photo .crumbs a:hover { color: #fff; }
+.page-head.has-photo .crumbs li + li::before { color: rgba(255, 255, 255, .4); }
+.page-head.has-photo .topic-ico.big { box-shadow: 0 0 0 4px rgba(255, 255, 255, .12), 0 14px 28px -12px rgba(0, 0, 0, .6); }
+@media (max-width: 560px) { .page-head.has-photo { padding: 48px 0 44px; } .page-head.has-photo::before { background: linear-gradient(0deg, rgba(9, 25, 41, .95) 10%, rgba(9, 25, 41, .7) 100%); } }
+
 /* cards */
 .card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); transition: box-shadow .25s, transform .25s var(--ease), border-color .25s; }
 .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); border-color: var(--line-strong); }
