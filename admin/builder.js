@@ -328,7 +328,7 @@
     function headPhoto(img, pre) {
       if (!img || !img.src) return { html: '', cls: '', preload: null };
       var big = pre + img.src.replace(/^\//, ''), small = img.src600 ? pre + img.src600.replace(/^\//, '') : big;
-      var srcset = small + ' 600w, ' + big + ' ' + (img.w || 1200) + 'w';
+      var srcset = small + ' ' + (img.w ? Math.round(img.w / 2) : 600) + 'w, ' + big + ' ' + (img.w || 1200) + 'w';
       return {
         html: '<img class="page-head-bg" src="' + big + '" srcset="' + srcset + '" sizes="100vw" alt="" width="' + (img.w || 1200) + '" height="' + (img.h || 675) + '" fetchpriority="high" decoding="async">',
         cls: ' has-photo', preload: { href: big, srcset: srcset, sizes: '100vw' }

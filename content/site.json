@@ -51,10 +51,10 @@
     "text": "Every calculator on the site, grouped by project. Each one works in feet or meters and remembers your last numbers.",
     "description": "Every free ProjectCostKit calculator in one place: paint, flooring, tile, grout, mulch, gravel, fencing, decks, concrete, drywall and contractor pricing.",
     "heroImage": {
-      "src": "/assets/img/posts/cover-square-footage-calculator-1200x675.webp",
-      "src600": "/assets/img/posts/cover-square-footage-calculator-600x338.webp",
-      "w": 1200,
-      "h": 675
+      "src": "/assets/img/heroes/tools-1600.webp",
+      "src600": "/assets/img/heroes/tools-800.webp",
+      "w": 1600,
+      "h": 900
     }
   },
   "promo": {
@@ -83,10 +83,10 @@
       "short": "How much paint and primer, and what a painter should charge.",
       "description": "Work out how much paint and primer to buy, how many coats you need, and what it costs to paint a room or a house yourself or with a pro.",
       "heroImage": {
-        "src": "/assets/img/posts/cover-cost-to-paint-a-room-1200x675.webp",
-        "src600": "/assets/img/posts/cover-cost-to-paint-a-room-600x338.webp",
-        "w": 1200,
-        "h": 675
+        "src": "/assets/img/heroes/painting-1600.webp",
+        "src600": "/assets/img/heroes/painting-800.webp",
+        "w": 1600,
+        "h": 900
       }
     },
     {
@@ -100,10 +100,10 @@
       "short": "Boxes of flooring, tiles, grout and baseboard.",
       "description": "Measure a room once and get boxes of flooring, tiles, bags of grout and lengths of baseboard, plus what laminate and vinyl plank really cost.",
       "heroImage": {
-        "src": "/assets/img/posts/cover-flooring-calculator-1200x675.webp",
-        "src600": "/assets/img/posts/cover-flooring-calculator-600x338.webp",
-        "w": 1200,
-        "h": 675
+        "src": "/assets/img/heroes/flooring-1600.webp",
+        "src600": "/assets/img/heroes/flooring-800.webp",
+        "w": 1600,
+        "h": 900
       }
     },
     {
@@ -117,10 +117,10 @@
       "short": "Mulch, gravel, fences, decks and paver patios.",
       "description": "Order the right amount of mulch and gravel, count fence posts and deck boards, and price a deck or paver patio before you call anyone.",
       "heroImage": {
-        "src": "/assets/img/posts/cover-paver-calculator-1200x675.webp",
-        "src600": "/assets/img/posts/cover-paver-calculator-600x338.webp",
-        "w": 1200,
-        "h": 675
+        "src": "/assets/img/heroes/outdoor-1600.webp",
+        "src600": "/assets/img/heroes/outdoor-800.webp",
+        "w": 1600,
+        "h": 900
       }
     },
     {
@@ -134,10 +134,10 @@
       "short": "Concrete, post holes, drywall, wallpaper and area.",
       "description": "Bags or ready-mix for a slab, concrete for fence posts, sheets of drywall, rolls of wallpaper and the square footage of any room.",
       "heroImage": {
-        "src": "/assets/img/posts/cover-concrete-calculator-1200x675.webp",
-        "src600": "/assets/img/posts/cover-concrete-calculator-600x338.webp",
-        "w": 1200,
-        "h": 675
+        "src": "/assets/img/heroes/building-1600.webp",
+        "src600": "/assets/img/heroes/building-800.webp",
+        "w": 1600,
+        "h": 900
       }
     },
     {
@@ -151,10 +151,10 @@
       "short": "Estimates, hourly rates, markup and quotes.",
       "description": "Price jobs so they pay: painting estimates, hourly rates, markup versus margin, a printable estimate builder, and how to get found online.",
       "heroImage": {
-        "src": "/assets/img/posts/cover-free-estimate-template-1200x675.webp",
-        "src600": "/assets/img/posts/cover-free-estimate-template-600x338.webp",
-        "w": 1200,
-        "h": 675
+        "src": "/assets/img/heroes/for-pros-1600.webp",
+        "src600": "/assets/img/heroes/for-pros-800.webp",
+        "w": 1600,
+        "h": 900
       }
     }
   ],
