@@ -34,7 +34,10 @@ function main() {
   const pages = readDir(path.join(ROOT, 'content/pages'));
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/style.css'), 'utf8');
 
-  const out = builder.build({ site, posts, pages, css, marked, now, icons });
+  const hFile = path.join(ROOT, 'content/calc-heights.json');
+  const calcHeights = fs.existsSync(hFile) ? readJson(hFile) : {};
+
+  const out = builder.build({ site, posts, pages, css, marked, now, icons, calcHeights });
 
   const manifestFile = path.join(ROOT, 'content/.build.json');
   const previous = fs.existsSync(manifestFile) ? readJson(manifestFile).files || [] : [];

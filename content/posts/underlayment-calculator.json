@@ -3,11 +3,12 @@
   "slug": "underlayment-calculator",
   "description": "Work out rolls of laminate and vinyl underlayment by area and roll coverage, with waste, worked example, and buying tips.",
   "category": "flooring",
-  "date": "2026-12-25",
+  "date": "2027-01-06",
   "status": "published",
   "cover": {
     "src": "/assets/img/posts/cover-underlayment-calculator-1200x675.webp",
     "src600": "/assets/img/posts/cover-underlayment-calculator-600x338.webp",
+    "src900": "/assets/img/posts/cover-underlayment-calculator-900x506.webp",
     "w": 1200,
     "h": 675,
     "alt": "A roll of blue foam underlayment spread over a plywood subfloor next to boxes of laminate"

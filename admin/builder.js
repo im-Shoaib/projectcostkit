@@ -74,6 +74,7 @@
     var cssRaw = minifyCss(opts.css || '');
     var warnings = [];
     var files = {};
+    var calcHeights = opts.calcHeights || {}; // slug -> [phone, tablet, desktop] rendered calculator heights, to reserve space
 
     function icon(name, cls, size) { return ICONS ? ICONS.svg(name, cls, size) : ''; }
 
@@ -232,7 +233,7 @@
 
     function footer(pre) {
       var topicLinks = liveCats.map(function (c) { return '<li><a href="' + pre + catPath(c) + '">' + esc(c.name) + '</a></li>'; }).join('');
-      var pageLinks = pages.map(function (pg) { return '<li><a href="' + pre + pagePath(pg) + '">' + esc(pg.navLabel || pg.title) + '</a></li>'; }).join('');
+      var pageLinks = pages.filter(function (pg) { return pg.footer !== false; }).map(function (pg) { return '<li><a href="' + pre + pagePath(pg) + '">' + esc(pg.navLabel || pg.title) + '</a></li>'; }).join('');
       return newsletter() + '<footer class="site-footer"><div class="wrap footer-grid">' +
         '<div class="footer-brand">' + logo(pre) + '<p>' + esc(site.tagline || '') + '</p></div>' +
         '<div><h2 class="footer-h">Topics</h2><ul>' + (tools.length ? '<li><a href="' + pre + 'tools/">All calculators</a></li>' : '') + topicLinks + '</ul></div>' +
@@ -274,6 +275,7 @@
         '<link rel="alternate" type="application/rss+xml" title="' + esc(site.name) + '" href="' + pre + 'feed.xml">' +
         '<link rel="preload" href="' + pre + 'assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>' +
         '<link rel="preload" href="' + pre + 'assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>' +
+        '<link rel="preload" href="' + pre + 'assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>' +
         (o.preloadImage ? '<link rel="preload" as="image" href="' + o.preloadImage.href + '"' + (o.preloadImage.srcset ? ' imagesrcset="' + o.preloadImage.srcset + '" imagesizes="' + o.preloadImage.sizes + '"' : '') + ' fetchpriority="high">' : '') +
         '<script>(function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>' +
         '<style>' + css + '</style>' +
@@ -298,7 +300,8 @@
         var c = p.cover;
         var src = pre + c.src.replace(/^\//, '');
         var src600 = c.src600 ? pre + c.src600.replace(/^\//, '') : src;
-        return '<img src="' + (opts2.small ? src600 : src) + '" srcset="' + src600 + ' 600w, ' + src + ' 1200w" sizes="' + (opts2.sizes || '(max-width: 760px) 100vw, 760px') + '" width="' + (c.w || 1200) + '" height="' + (c.h || 675) + '" alt="' + esc(c.alt || '') + '"' +
+        var mid = c.src900 ? pre + c.src900.replace(/^\//, '') + ' 900w, ' : '';
+        return '<img src="' + (opts2.small ? src600 : src) + '" srcset="' + src600 + ' 600w, ' + mid + src + ' 1200w" sizes="' + (opts2.sizes || '(max-width: 760px) 100vw, 760px') + '" width="' + (c.w || 1200) + '" height="' + (c.h || 675) + '" alt="' + esc(c.alt || '') + '"' +
           (opts2.eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"') + '>';
       }
       return '<div class="figure-cover" style="--c:' + esc(catColor(p.category)) + '"><span class="fig-num">' + esc(p.figure || (p.tool ? p.tool.name : catName(p.category))) + '</span>' +
@@ -310,12 +313,26 @@
       var c = catBySlug[p.category];
       return '<article class="card' + (lead ? ' card-lead' : '') + '" style="--c:' + esc(catColor(p.category)) + '">' +
         '<a class="card-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + coverFigure(p, pre, { small: !lead, sizes: lead ? '(max-width: 900px) 100vw, 620px' : '(max-width: 640px) 100vw, 380px' }) +
-        (p.tool ? '<span class="card-badge">' + icon('calc', 'ico', 16) + 'Calculator</span>' : '') + '</a>' +
+        (p.tool ? '<span class="card-badge">' + icon('calc', 'ico', 16) + esc(badgeLabel(p)) + '</span>' : '') + '</a>' +
         '<div class="card-body">' + (c ? '<a class="chip" href="' + pre + catPath(c) + '">' + esc(c.name) + '</a>' : '') +
         '<h3 class="card-title"><a href="' + href + '">' + esc(p.title) + '</a></h3>' +
         '<p class="card-desc">' + esc(p.description || '') + '</p>' +
         '<p class="card-meta"><time datetime="' + (p.updated || p.date) + '">' + fmtDate(p.updated || p.date) + '</time><span>' + readMins(p) + ' min read</span></p>' +
         '</div></article>';
+    }
+
+    // What the tool on a page is, in the reader's words: a template, a cost estimator, or a calculator.
+    function badgeLabel(p) {
+      if (p.tool.badge) return p.tool.badge;
+      if (p.tool.custom || p.tool.id === 'quote' || p.tool.id === 'invoice') return 'Template';
+      if ((/(^|-)cost(-|$)/.test(p.slug) || /-cost$/.test(p.tool.id)) && !/calculator/.test(p.slug)) return 'Cost estimator';
+      return 'Calculator';
+    }
+    // Flagship calculators listed in site.json (category.pinned) come first, the rest keep their order.
+    function pinFirst(list, pinned) {
+      if (!pinned || !pinned.length) return list;
+      var top = pinned.map(function (s) { return list.filter(function (p) { return p.slug === s; })[0]; }).filter(Boolean);
+      return top.concat(list.filter(function (p) { return top.indexOf(p) < 0; }));
     }
 
     function toolTile(p, pre) {
@@ -352,10 +369,20 @@
         sameAs: (site.author && site.author.sameAs) || []
       };
     }
+    function authorPath() { var a = site.author || {}; return a.page ? String(a.page).replace(/^\/+/, '') : 'about/'; }
+    function personLd() {
+      var a = site.author || {};
+      var o = { '@type': 'Person', '@id': abs(authorPath()) + '#person', name: a.name, url: abs(authorPath()) };
+      if (a.jobTitle) o.jobTitle = a.jobTitle;
+      if (a.bio) o.description = a.bio;
+      if (a.knowsAbout && a.knowsAbout.length) o.knowsAbout = a.knowsAbout;
+      if (a.sameAs && a.sameAs.length) o.sameAs = a.sameAs;
+      return o;
+    }
     function authorLd() {
       var a = site.author || {};
       if (!a.name || a.name === site.name) return { '@type': 'Organization', name: site.name, url: baseUrl + '/' };
-      return { '@type': 'Person', name: a.name, url: abs('about/'), sameAs: a.sameAs || [] };
+      return { '@type': 'Person', '@id': abs(authorPath()) + '#person', name: a.name, url: abs(authorPath()) };
     }
     function crumbsLd(list) {
       return {
@@ -387,6 +414,13 @@
         '<button type="button" class="linkish" data-copy-link="' + esc(abs(postPath(p))) + '">Copy link</button></div>';
     }
 
+    // Holds the calculator's final height while calc.js loads, so the guide below does not jump down.
+    function reserve(p) {
+      var h = calcHeights[p.slug];
+      if (!h || h.length !== 3) return '';
+      return ' style="--ch-p:' + (+h[0]) + 'px;--ch-t:' + (+h[1]) + 'px;--ch-d:' + (+h[2]) + 'px"';
+    }
+
     function articlePage(p) {
       var path = postPath(p);
       var pre = pathPrefix(path);
@@ -395,13 +429,14 @@
       var mins = readMins(p);
       var crumbs = '<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li>' +
         (c ? '<li><a href="' + pre + catPath(c) + '">' + esc(c.name) + '</a></li>' : '') + '</ol></nav>';
-      var meta = '<div class="post-meta"><span class="by">By <a href="' + pre + 'about/">' + esc((site.author && site.author.name) || site.name) + '</a></span>' +
-        (p.updated && p.updated !== p.date ? '<span>Updated <time datetime="' + p.updated + '">' + fmtDate(p.updated) + '</time></span>' : '<span><time datetime="' + p.date + '">' + fmtDate(p.date) + '</time></span>') +
+      var meta = '<div class="post-meta"><span class="by">By <a href="' + pre + authorPath() + '" rel="author">' + esc((site.author && site.author.name) || site.name) + '</a></span>' +
+        '<span>Published <time datetime="' + p.date + '">' + fmtDate(p.date) + '</time></span>' +
+        (p.updated && p.updated > p.date ? '<span>Updated <time datetime="' + p.updated + '">' + fmtDate(p.updated) + '</time></span>' : '') +
         '<span>' + mins + ' min read</span></div>';
       var hero = '';
       if (p.tool) {
         hero = '<section class="calc-shell" id="calculator" aria-label="' + esc(p.tool.name) + '">' +
-          '<div class="calc" data-calc="' + esc(p.tool.id) + '"' + (p.tool.defaults ? ' data-defaults="' + esc(JSON.stringify(p.tool.defaults)) + '" data-store="' + esc(p.slug) + '"' : '') + (p.tool.note ? ' data-note="' + esc(p.tool.note) + '"' : '') + '><template class="calc-ico">' + icon(p.tool.icon || 'calc') + '</template><p class="calc-loading">Loading the ' + esc(p.tool.name.toLowerCase()) + '...</p>' +
+          '<div class="calc" data-calc="' + esc(p.tool.id) + '"' + (p.tool.defaults ? ' data-defaults="' + esc(JSON.stringify(p.tool.defaults)) + '" data-store="' + esc(p.slug) + '"' : '') + (p.tool.note ? ' data-note="' + esc(p.tool.note) + '"' : '') + reserve(p) + '><template class="calc-ico">' + icon(p.tool.icon || 'calc') + '</template><p class="calc-loading">Loading the ' + esc(p.tool.name.toLowerCase()) + '...</p>' +
           '<noscript><p class="calc-loading">This calculator needs JavaScript. The guide below explains the math step by step, so you can also work it out by hand.</p></noscript></div>' +
           (p.series ? '' : embedBox(p)) + '</section>';
       } else {
@@ -441,7 +476,7 @@
       ];
       var preload = null;
       if (!p.tool && p.cover && p.cover.src) {
-        preload = { href: pre + p.cover.src.replace(/^\//, ''), srcset: pre + (p.cover.src600 || p.cover.src).replace(/^\//, '') + ' 600w, ' + pre + p.cover.src.replace(/^\//, '') + ' 1200w', sizes: '(max-width: 760px) 100vw, 760px' };
+        preload = { href: pre + p.cover.src.replace(/^\//, ''), srcset: pre + (p.cover.src600 || p.cover.src).replace(/^\//, '') + ' 600w, ' + (p.cover.src900 ? pre + p.cover.src900.replace(/^\//, '') + ' 900w, ' : '') + pre + p.cover.src.replace(/^\//, '') + ' 1200w', sizes: '(max-width: 760px) 100vw, 760px' };
       }
       files[path + 'index.html'] = layout({
         path: path, title: p.seoTitle || (p.title + ' | ' + site.name), ogTitle: p.title, description: p.description,
@@ -520,14 +555,14 @@
         var path = catPath(c);
         var pre = pathPrefix(path);
         var list = listed.filter(function (p) { return p.category === c.slug; });
-        var ctools = list.filter(function (p) { return p.tool; });
-        var guides = list.filter(function (p) { return !p.tool; });
+        // One tile per calculator; the guides section then lists only pages that are not already a tile.
+        var ctools = pinFirst(tools.filter(function (p) { return p.category === c.slug; }), c.pinned);
+        var guides = list.filter(function (p) { return ctools.indexOf(p) < 0; });
         var hp = headPhoto(c.heroImage, pre);
         var body = '<section class="page-head' + hp.cls + '" style="--c:' + esc(c.color) + '">' + hp.html + '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li></ol></nav>' +
           '<div class="page-head-row"><span class="topic-ico big">' + icon(c.icon || 'calc') + '</span><div><h1>' + esc(c.title || c.name) + '</h1><p>' + esc(c.description || '') + '</p></div></div></div></section>';
         if (ctools.length) body += '<section class="section wrap" aria-labelledby="ct-h"><div class="section-head"><div><h2 id="ct-h">Calculators</h2></div></div><div class="tool-grid">' + ctools.map(function (p) { return toolTile(p, pre); }).join('') + '</div></section>';
-        body += '<section class="section wrap" aria-labelledby="ca-h"><div class="section-head"><div><h2 id="ca-h">All ' + esc(c.name.toLowerCase()) + ' guides</h2></div></div><div class="grid grid-3">' + list.map(function (p) { return card(p, pre); }).join('') + '</div></section>';
-        void guides;
+        if (guides.length) body += '<section class="section wrap" aria-labelledby="ca-h"><div class="section-head"><div><h2 id="ca-h">' + esc(c.name) + ' guides and cost estimates</h2></div></div><div class="grid grid-3">' + guides.map(function (p) { return card(p, pre); }).join('') + '</div></section>';
         var ld = [{
           '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title || c.name, description: c.description, url: abs(path),
           mainEntity: { '@type': 'ItemList', itemListElement: list.map(function (p, i) { return { '@type': 'ListItem', position: i + 1, url: abs(postPath(p)), name: p.title }; }) }
@@ -546,7 +581,7 @@
       var body = '<section class="page-head' + hp.cls + '">' + hp.html + '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="' + pre + '">Home</a></li></ol></nav>' +
         '<div class="page-head-row"><span class="topic-ico big">' + icon('calc') + '</span><div><h1>' + esc(t.title || 'All calculators') + '</h1><p>' + esc(t.text || '') + '</p></div></div></div></section>';
       liveCats.forEach(function (c) {
-        var ct = tools.filter(function (p) { return p.category === c.slug; });
+        var ct = pinFirst(tools.filter(function (p) { return p.category === c.slug; }), c.pinned);
         if (!ct.length) return;
         body += '<section class="section wrap" aria-labelledby="t-' + c.slug + '"><div class="section-head"><div><h2 id="t-' + c.slug + '">' + esc(c.name) + '</h2></div><a class="btn btn-ghost" href="' + pre + catPath(c) + '">' + esc(c.name) + ' guides</a></div>' +
           '<div class="tool-grid">' + ct.map(function (p) { return toolTile(p, pre); }).join('') + '</div></section>';
@@ -579,8 +614,10 @@
           (pg.description ? '<p class="post-lead">' + esc(pg.description) + '</p>' : '') +
           (pg.updated ? '<p class="post-meta"><span>Last updated <time datetime="' + pg.updated + '">' + fmtDateLong(pg.updated) + '</time></span></p>' : '') + '</div></section>' +
           '<div class="wrap-narrow page-body"><div class="prose">' + r.html + '</div></div>';
-        var type = pg.slug === 'about' ? 'AboutPage' : pg.slug === 'contact' ? 'ContactPage' : 'WebPage';
-        var ld = [{ '@context': 'https://schema.org', '@type': type, name: pg.title, description: pg.description || '', url: abs(path), publisher: orgLd() },
+        var type = pg.profile ? 'ProfilePage' : pg.slug === 'about' ? 'AboutPage' : pg.slug === 'contact' ? 'ContactPage' : 'WebPage';
+        var main = { '@context': 'https://schema.org', '@type': type, name: pg.title, description: pg.description || '', url: abs(path), publisher: orgLd() };
+        if (pg.profile) { main.mainEntity = personLd(); if (pg.updated) main.dateModified = pg.updated; }
+        var ld = [main,
           crumbsLd([{ name: 'Home', url: baseUrl + '/' }, { name: pg.title, url: abs(path) }])];
         files[path + 'index.html'] = layout({ path: path, title: (pg.seoTitle || pg.title) + ' | ' + site.name, description: pg.description, body: body, ld: ld, active: 'page:' + pg.slug, bodyClass: 'is-page' });
       });
@@ -648,7 +685,7 @@
     function embedSnippet(p) {
       var src = abs('embed/' + p.slug + '/');
       return '<iframe src="' + src + '" title="' + esc(p.tool.name) + '" width="100%" height="700" loading="lazy" style="border:0;width:100%;max-width:820px"></iframe>\n' +
-        '<p style="margin:6px 0 0;font:14px/1.4 sans-serif"><a href="' + abs(postPath(p)) + '">' + esc(p.tool.name) + '</a> by ProjectCostKit</p>\n' +
+        '<p style="margin:6px 0 0;font:14px/1.4 sans-serif">' + esc(p.tool.name) + ' by <a href="' + abs(postPath(p)) + '">ProjectCostKit</a></p>\n' +
         '<script>window.addEventListener("message",function(e){if(e.origin!=="' + baseUrl + '"||!e.data||!e.data.pckHeight)return;var f=document.querySelectorAll("iframe");for(var i=0;i<f.length;i++)if(f[i].contentWindow===e.source)f[i].style.height=e.data.pckHeight+"px"});<\/script>';
     }
     function embedBox(p) {
@@ -663,7 +700,7 @@
         '<label class="sr" for="' + id + '">Embed code</label><textarea id="' + id + '" readonly rows="4" spellcheck="false">' + esc(embedSnippet(p)) + '</textarea>' +
         '<div class="embed-actions"><button type="button" class="btn btn-tape" data-copy-from="' + id + '">Copy code</button>' +
         '<a class="btn btn-ghost" href="' + pre + 'embed/' + p.slug + '/" target="_blank" rel="noopener">Preview</a></div>' +
-        '<p class="embed-terms">Free to use. Please keep the small credit link under the calculator.</p></div></details>';
+        '<p class="embed-terms">Free to embed on your site. The credit line under the calculator is appreciated but optional: keep it, remove it, or add <code>rel="nofollow"</code> to it if you prefer.</p></div></details>';
     }
     function embedPage(p) {
       var path = 'embed/' + p.slug + '/index.html';

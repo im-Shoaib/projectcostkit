@@ -2,6 +2,7 @@
  "files": [
   "404.html",
   "about/index.html",
+  "author/shoaib-ahmad/index.html",
   "blog/baseboard-calculator/index.html",
   "blog/board-foot-calculator/index.html",
   "blog/brick-calculator/index.html",
@@ -140,6 +141,7 @@
   "embed/topsoil-calculator/index.html",
   "embed/wallpaper-calculator/index.html",
   "feed.xml",
+  "how-we-calculate/index.html",
   "index.html",
   "manifest.webmanifest",
   "page/2/index.html",

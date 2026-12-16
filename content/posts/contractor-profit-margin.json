@@ -3,11 +3,12 @@
   "slug": "contractor-profit-margin",
   "description": "Normal contractor profit margin explained: gross and net ranges by trade, markup vs margin math, and a worked job example.",
   "category": "for-pros",
-  "date": "2026-12-31",
+  "date": "2027-01-13",
   "status": "published",
   "cover": {
     "src": "/assets/img/posts/cover-contractor-profit-margin-1200x675.webp",
     "src600": "/assets/img/posts/cover-contractor-profit-margin-600x338.webp",
+    "src900": "/assets/img/posts/cover-contractor-profit-margin-900x506.webp",
     "w": 1200,
     "h": 675,
     "alt": "A contractor at a kitchen table working through invoices with a calculator"

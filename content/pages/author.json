@@ -1,0 +1,13 @@
+{
+  "title": "Shoaib Ahmad",
+  "slug": "author/shoaib-ahmad",
+  "navLabel": "Shoaib Ahmad",
+  "nav": false,
+  "footer": false,
+  "profile": true,
+  "order": 9,
+  "updated": "2026-12-16",
+  "seoTitle": "Shoaib Ahmad, founder of ProjectCostKit",
+  "description": "Shoaib Ahmad builds, checks and maintains every calculator and cost guide on ProjectCostKit. His background, how he works, and how to reach him.",
+  "body": "Shoaib Ahmad is a web developer with more than four years of experience building websites and web tools for small businesses. He founded ProjectCostKit and builds, checks and maintains every calculator and cost guide on the site.\n\n## What he does on ProjectCostKit\n\n- **Builds the calculators.** Each one starts from a primary source: the coverage printed on a paint can, the yield on a concrete bag's data sheet, the formula on a grout manufacturer's technical sheet, or a spacing rule in the International Residential Code.\n- **Shows the working.** Every calculator has a guide with a worked example you can check by hand, so you never have to take a number on trust.\n- **Checks the prices.** Cost ranges come from published, dated sources, mostly 2026 data from Angi, manufacturers and the US Bureau of Labor Statistics. Each guide lists its sources and when they were last checked.\n- **Keeps pages current.** When a source updates its numbers or a reader reports a mistake, the page is corrected and its \"Updated\" date changes.\n\n## Why ProjectCostKit exists\n\nMost project calculators stop at a single number. The question people actually have before a project is wider: how much material do I buy, what will it cost, and what will a contractor charge? ProjectCostKit was started to answer that question well, for homeowners planning a job and for the painters, handymen and contractors who price it.\n\nThe site is independent. It is not owned by a manufacturer, a retailer or a lead-generation company, and no brand pays to be mentioned. Read more about [how the calculators work](/how-we-calculate/).\n\n## Professional advice\n\nThe calculators and guides are planning tools. For structural, electrical, gas or code questions on a specific job, the guides point you to a licensed local professional or your building department, and so does Shoaib.\n\n## Contact\n\nCorrections, questions and ideas for new calculators: {{email}}. Every message is read, and corrections are made as quickly as possible."
+}

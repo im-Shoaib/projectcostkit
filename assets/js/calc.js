@@ -137,6 +137,7 @@
         var b = buyGallons(r.gallons);
         main = { label: 'Paint to buy', value: num(r.gallons, 2) + ' gal', sub: 'Buy ' + b.text };
         cost = b.gallons * v.price;
+        var quarts = b.text.indexOf('quart') > -1;
       }
       return {
         main: main,
@@ -146,7 +147,8 @@
           ['Area painted, all coats', f.area(r.surface * +v.coats)],
           ['Estimated paint cost', f.money(cost), 'total']
         ],
-        note: 'Rough, porous or patched walls drink more paint. Add about 10% for those, or for a big color change.'
+        note: 'Rough, porous or patched walls drink more paint. Add about 10% for those, or for a big color change.' +
+          (quarts ? ' The cost counts each quart as a quarter of the gallon price; quarts usually cost a little more than that.' : '')
       };
     }
   };
@@ -400,26 +402,87 @@
     }
   };
 
+  // Feet to a readable trim length: 11 ft 2¼ in, or 3.42 m in metric.
+  function trimLen(ft, u) {
+    if (u === 'met') return num(ft / 3.28084, 2) + ' m';
+    var q = Math.round(ft * 48); // quarter inches
+    var whole = Math.floor(q / 48), inch = (q - whole * 48) / 4;
+    var i = Math.floor(inch), frac = ['', '¼', '½', '¾'][Math.round((inch - i) * 4)];
+    return (whole ? whole + ' ft ' : '') + i + frac + ' in';
+  }
+  // Cut plan for trim: whole boards where a wall is longer than a board, joints kept at least 2 ft
+  // from a corner, then every cut piece packed onto boards longest-first so offcuts get reused.
+  function trimPlan(walls, stickFt, allowFt) {
+    var whole = [], cuts = [], runTotal = 0, minJoint = Math.min(2, stickFt / 2);
+    walls.forEach(function (w, i) {
+      var run = Math.max(0, w.a - w.b);
+      if (!(run > 0)) return;
+      runTotal += run;
+      if (run + allowFt <= stickFt + 1e-9) { cuts.push({ wall: i + 1, len: run }); return; }
+      var n = Math.floor(run / stickFt + 1e-9), rem = run - n * stickFt;
+      if (rem < 1e-6) { for (var k = 0; k < n; k++) whole.push(i + 1); return; }
+      if (rem < minJoint) { n -= 1; var half = (stickFt + rem) / 2; cuts.push({ wall: i + 1, len: half }); cuts.push({ wall: i + 1, len: half }); }
+      else cuts.push({ wall: i + 1, len: rem });
+      for (var j = 0; j < n; j++) whole.push(i + 1);
+    });
+    var boards = [];
+    cuts.slice().sort(function (x, y) { return y.len - x.len; }).forEach(function (c) {
+      var need = c.len + allowFt, b = null;
+      for (var j = 0; j < boards.length; j++) if (boards[j].left >= need - 1e-9) { b = boards[j]; break; }
+      if (!b) { b = { left: stickFt, pieces: [] }; boards.push(b); }
+      b.left -= need; b.pieces.push(c);
+    });
+    return { whole: whole, boards: boards, run: runTotal };
+  }
+
   CALCS.baseboard = {
     title: 'Baseboard calculator', icon: 'baseboard',
     fields: [
-      { group: 'Rooms', id: 'rooms', type: 'rects', label: 'Room', shapes: false, def: { imp: [[12, 12]], met: [[3.6, 3.6]] }, addLabel: 'Add another room' },
-      { group: 'Details', id: 'doors', label: 'Doorways', type: 'int', def: 1, min: 0, hint: 'About 3 ft (0.9 m) skipped at each' },
+      { group: 'How to measure', id: 'mode', label: 'Measure by', type: 'select', def: 'walls', opts: [['walls', 'Each wall'], ['rooms', 'Whole rooms']], hint: 'Each wall gives a cut list. Whole rooms gives a quick total.' },
+      { group: 'Walls', id: 'walls', type: 'rects', label: 'Wall', aLabel: 'length', bLabel: 'Openings', shapes: false, def: { imp: [[14, 3], [12, 0], [14, 0], [12, 0]], met: [[4.2, 0.9], [3.6, 0], [4.2, 0], [3.6, 0]] }, addLabel: 'Add another wall', hint: 'Measure each wall along the floor. Under Openings, add up the width of every doorway or gap on that wall where no baseboard goes (about 3 ft or 0.9 m per door).', show: function (v) { return v.mode !== 'rooms'; } },
+      { group: 'Rooms', id: 'rooms', type: 'rects', label: 'Room', shapes: false, def: { imp: [[12, 12]], met: [[3.6, 3.6]] }, addLabel: 'Add another room', show: function (v) { return v.mode === 'rooms'; } },
+      { group: 'Rooms', id: 'doors', label: 'Doorways', type: 'int', def: 1, min: 0, hint: 'About 3 ft (0.9 m) skipped at each', show: function (v) { return v.mode === 'rooms'; } },
       { group: 'Details', id: 'stick', label: 'Length of each piece', type: 'select', def: { imp: '16', met: '3.6' }, opts: { imp: [['8', '8 ft'], ['12', '12 ft'], ['16', '16 ft']], met: [['2.4', '2.4 m'], ['3', '3.0 m'], ['3.6', '3.6 m'], ['4.2', '4.2 m']] } },
       { group: 'Details', id: 'waste', label: 'Extra for miters and mistakes', type: 'select', def: '10', opts: [['10', '10%'], ['15', '15% (many corners)']] },
       { group: 'Details', id: 'price', label: 'Price per piece', type: 'money', def: 15 }
     ],
     compute: function (v, f) {
-      var perim = rowsPerimeter(v.rooms);
-      if (!perim) return { error: 'Enter at least one room size.' };
-      var run = Math.max(0, perim - v.doors * 3);
-      var need = run * (1 + v.waste / 100);
       var stickFt = f.u === 'met' ? +v.stick * 3.28084 : +v.stick;
-      var pieces = Math.ceil(need / stickFt - 1e-9);
+      var stickLabel = f.u === 'met' ? v.stick + ' m' : v.stick + ' ft';
+      if (v.mode === 'rooms') {
+        var perim = rowsPerimeter(v.rooms);
+        if (!perim) return { error: 'Enter at least one room size.' };
+        var run = Math.max(0, perim - v.doors * 3);
+        var need = run * (1 + v.waste / 100);
+        var pieces = Math.ceil(need / stickFt - 1e-9);
+        return {
+          main: { label: 'Pieces to buy', value: num(pieces) + ' ' + plural(pieces, 'piece'), sub: stickLabel + ' lengths' },
+          rows: [['Room perimeter', f.len(perim)], ['Baseboard run (doorways removed)', f.len(run)], ['With ' + v.waste + '% extra', f.len(need)], ['Cost', f.money(pieces * v.price, 0), 'total']],
+          note: 'Want a cut list? Switch "Measure by" to each wall. Longer pieces mean fewer joints on long walls.'
+        };
+      }
+      var walls = (v.walls || []).filter(function (w) { return w.a > 0; });
+      if (!walls.length) return { error: 'Enter at least one wall length.' };
+      var bad = (v.walls || []).filter(function (w) { return w.a > 0 && w.b >= w.a; }).length;
+      var plan = trimPlan(v.walls || [], stickFt, 2 / 12);
+      if (!plan.run) return { error: 'The doorways and gaps add up to the whole wall length. Check the walls.' };
+      var used = plan.whole.length + plan.boards.length;
+      var spare = Math.ceil(used * v.waste / 100 - 1e-9);
+      var buy = used + spare;
+      var rows = [['Total baseboard run', trimLen(plan.run, f.u)]];
+      var n = 0;
+      plan.whole.forEach(function (w) { n++; rows.push(['Board ' + n, 'Wall ' + w + ', used whole']); });
+      plan.boards.forEach(function (b) {
+        n++;
+        rows.push(['Board ' + n, b.pieces.map(function (c) { return 'Wall ' + c.wall + ': ' + trimLen(c.len, f.u); }).join(' + ') + (b.left > 0.5 ? ' (' + trimLen(b.left, f.u) + ' left)' : '')]);
+      });
+      if (spare) rows.push(['Spare for miters and mistakes', num(spare) + ' ' + plural(spare, 'piece')]);
+      rows.push(['Cost', f.money(buy * v.price, 0), 'total']);
       return {
-        main: { label: 'Pieces to buy', value: num(pieces) + ' ' + plural(pieces, 'piece'), sub: (f.u === 'met' ? v.stick + ' m' : v.stick + ' ft') + ' lengths' },
-        rows: [['Room perimeter', f.len(perim)], ['Baseboard run (doorways removed)', f.len(run)], ['With ' + v.waste + '% extra', f.len(need)], ['Cost', f.money(pieces * v.price, 0), 'total']],
-        note: 'Longer pieces mean fewer joints on long walls. Buy at least one piece longer than your longest wall if you can.'
+        main: { label: 'Pieces to buy', value: num(buy) + ' ' + plural(buy, 'piece'), sub: stickLabel + ' lengths, ' + num(used) + ' for the cut list' + (spare ? ' + ' + num(spare) + ' spare' : '') },
+        rows: rows,
+        note: 'Cut lengths are wall measurements. Each cut allows 2 inches (5 cm) for the miter or cope; cut a little long and trim to fit. Where a wall needs two boards, join them with a 45° scarf joint over a stud.' +
+          (bad ? ' One wall has gaps as wide as the wall, so it gets no baseboard.' : '')
       };
     }
   };
@@ -810,7 +873,7 @@
       { group: 'Business', id: 'expenses', label: 'Business costs per year', type: 'money', def: 18000, hint: 'Insurance, truck, tools, phone, software, ads' },
       { group: 'Business', id: 'hours', label: 'Billable hours per week', type: 'num', def: 30, min: 1, hint: 'Paid hours only, not quoting or driving' },
       { group: 'Business', id: 'weeks', label: 'Working weeks per year', type: 'num', def: 48, min: 1, max: 52 },
-      { group: 'Business', id: 'profit', label: 'Profit on top', type: 'pct', def: 10, min: 0, max: 80 }
+      { group: 'Business', id: 'profit', label: 'Target profit margin', type: 'pct', def: 10, min: 0, max: 80, hint: 'Profit as a share of what you charge. A 10% margin is an 11% markup on cost.' }
     ],
     compute: function (v, f) {
       if (v.tax >= 100 || v.profit >= 100) return { error: 'Percentages must be below 100%.' };
@@ -1643,8 +1706,8 @@
       var bLabel = r.s === 'tri' ? 'Height' : 'Width';
       html += '<div class="row-item' + (fd.shapes ? '' : ' no-shape') + '" data-row="' + i + '">' +
         (fd.shapes ? '<div class="field"><label for="' + p + '-s">' + esc(fd.label) + ' ' + (i + 1) + '</label><div class="inp"><select id="' + p + '-s" data-r="' + fd.id + '" data-i="' + i + '" data-p="s"><option value="rect"' + (r.s === 'rect' ? ' selected' : '') + '>Rectangle</option><option value="circle"' + (r.s === 'circle' ? ' selected' : '') + '>Circle</option><option value="tri"' + (r.s === 'tri' ? ' selected' : '') + '>Triangle</option></select></div></div>' : '') +
-        '<div class="field"><label for="' + p + '-a">' + (fd.shapes ? aLabel : esc(fd.label) + ' ' + (i + 1) + ' length') + '</label><div class="inp has-unit"><input id="' + p + '-a" type="number" inputmode="decimal" step="any" min="0" data-r="' + fd.id + '" data-i="' + i + '" data-p="a" value="' + esc(r.a) + '"><span class="unit">' + unit + '</span></div></div>' +
-        (r.s === 'circle' ? '' : '<div class="field"><label for="' + p + '-b">' + (fd.shapes ? bLabel : 'Width') + '</label><div class="inp has-unit"><input id="' + p + '-b" type="number" inputmode="decimal" step="any" min="0" data-r="' + fd.id + '" data-i="' + i + '" data-p="b" value="' + esc(r.b) + '"><span class="unit">' + unit + '</span></div></div>') +
+        '<div class="field"><label for="' + p + '-a">' + (fd.shapes ? aLabel : esc(fd.label) + ' ' + (i + 1) + ' ' + esc(fd.aLabel || 'length')) + '</label><div class="inp has-unit"><input id="' + p + '-a" type="number" inputmode="decimal" step="any" min="0" data-r="' + fd.id + '" data-i="' + i + '" data-p="a" value="' + esc(r.a) + '"><span class="unit">' + unit + '</span></div></div>' +
+        (r.s === 'circle' ? '' : '<div class="field"><label for="' + p + '-b">' + (fd.shapes ? bLabel : esc(fd.bLabel || 'Width')) + '</label><div class="inp has-unit"><input id="' + p + '-b" type="number" inputmode="decimal" step="any" min="0" data-r="' + fd.id + '" data-i="' + i + '" data-p="b" value="' + esc(r.b) + '"><span class="unit">' + unit + '</span></div></div>') +
         (rows.length > 1 ? '<button type="button" class="icon-btn" data-del="' + fd.id + '" data-i="' + i + '" aria-label="Remove ' + esc(fd.label.toLowerCase()) + ' ' + (i + 1) + '">' + ICON.del + '</button>' : (r.s === 'circle' ? '<span></span>' : '<span></span>')) +
         '</div>';
     });
@@ -1728,8 +1791,15 @@
     out.innerHTML = html;
     store('pck:' + this.id, { u: this.u, vals: this.vals });
   };
+  function track(name, params) { try { if (typeof window.pckTrack === 'function') window.pckTrack(name, params); } catch (e) {} }
+  Calc.prototype.used = function () {
+    if (this.tracked) return;
+    this.tracked = true;
+    track('calculator_use', { calculator_name: this.el.getAttribute('data-calc'), page_path: location.pathname });
+  };
   Calc.prototype.onInput = function (e) {
     var t = e.target;
+    this.used();
     if (t.hasAttribute('data-k')) {
       var k = t.getAttribute('data-k');
       this.vals[k] = t.value;
@@ -1790,6 +1860,7 @@
     var t = e.target.closest ? e.target.closest('button') : null;
     if (!t || !this.el.contains(t)) return;
     var self = this;
+    if (t.hasAttribute('data-units') || t.hasAttribute('data-add') || t.hasAttribute('data-del') || t.hasAttribute('data-cur')) this.used();
     if (t.hasAttribute('data-units')) this.setUnits(t.getAttribute('data-units'));
     else if (t.hasAttribute('data-cur')) {
       this.cur = t.getAttribute('data-cur'); store('pck:cur', this.cur);
@@ -1807,11 +1878,13 @@
       this.render(); this.update();
       var add = this.el.querySelector('[data-add="' + k2 + '"]'); if (add) add.focus();
     } else if (t.hasAttribute('data-copy')) {
+      track('calculator_result_copy', { calculator_name: this.el.getAttribute('data-calc'), method: 'copy', page_path: location.pathname });
       var text = this.resultText();
       var done = function () { var o = t.innerHTML; t.textContent = 'Copied'; setTimeout(function () { t.innerHTML = o; }, 1600); };
       if (navigator.clipboard && text) navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy your results:', text); });
       else if (text) window.prompt('Copy your results:', text);
     } else if (t.hasAttribute('data-print')) {
+      track('calculator_result_copy', { calculator_name: this.el.getAttribute('data-calc'), method: 'print', page_path: location.pathname });
       window.print();
     }
     void self;
@@ -1922,6 +1995,7 @@
     render();
     el.addEventListener('input', function (e) {
       var t = e.target;
+      ctx.used();
       if (t.hasAttribute('data-q')) { s[t.getAttribute('data-q')] = t.value; refresh(); }
       else if (t.hasAttribute('data-it')) { s.items[+t.getAttribute('data-it')][t.getAttribute('data-p')] = t.type === 'checkbox' ? t.checked : t.value; refresh(); }
     });
@@ -1935,7 +2009,7 @@
       if (t.hasAttribute('data-qadd')) { s.items.push({ d: '', q: 1, p: 0, t: INV }); render(); refresh(); var last = el.querySelector('[data-it="' + (s.items.length - 1) + '"][data-p="d"]'); if (last) last.focus(); }
       else if (t.hasAttribute('data-qdel')) { s.items.splice(+t.getAttribute('data-qdel'), 1); if (!s.items.length) s.items.push({ d: '', q: 1, p: 0 }); render(); refresh(); }
       else if (t.hasAttribute('data-qreset')) { if (window.confirm('Clear this ' + WORD + ' and start over?')) { s = blank(); render(); refresh(); } }
-      else if (t.hasAttribute('data-qprint')) { document.body.classList.add('print-quote'); window.print(); setTimeout(function () { document.body.classList.remove('print-quote'); }, 500); }
+      else if (t.hasAttribute('data-qprint')) { track('calculator_result_copy', { calculator_name: el.getAttribute('data-calc'), method: 'print', page_path: location.pathname }); document.body.classList.add('print-quote'); window.print(); setTimeout(function () { document.body.classList.remove('print-quote'); }, 500); }
       else if (t.hasAttribute('data-cur')) { ctx.cur = t.getAttribute('data-cur'); store('pck:cur', ctx.cur); render(); refresh(); }
     });
   }

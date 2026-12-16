@@ -4,12 +4,13 @@
   "description": "Painting a house interior in New Jersey costs about $4,640 to $13,920 for 2,000 sq ft in 2026. See room prices and costs by metro area.",
   "category": "painting",
   "date": "2026-12-29",
-  "status": "published",
+  "status": "draft",
   "series": "interior-paint-state",
   "seoTitle": "Cost to Paint a House Interior in New Jersey (2026)",
   "cover": {
     "src": "/assets/img/posts/cover-cost-to-paint-house-interior-1200x675.webp",
     "src600": "/assets/img/posts/cover-cost-to-paint-house-interior-600x338.webp",
+    "src900": "/assets/img/posts/cover-cost-to-paint-house-interior-900x506.webp",
     "w": 1200,
     "h": 675,
     "alt": "A living room being painted, with the sofa under plastic, taped trim, a ladder and paint cans on a drop cloth"

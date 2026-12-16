@@ -3,11 +3,12 @@
   "slug": "contractor-deposit",
   "description": "How much deposit a contractor should ask for: typical 10 to 33 percent, state caps, and a fair milestone payment schedule.",
   "category": "for-pros",
-  "date": "2027-01-02",
+  "date": "2027-02-24",
   "status": "published",
   "cover": {
     "src": "/assets/img/posts/cover-contractor-deposit-1200x675.webp",
     "src600": "/assets/img/posts/cover-contractor-deposit-600x338.webp",
+    "src900": "/assets/img/posts/cover-contractor-deposit-900x506.webp",
     "w": 1200,
     "h": 675,
     "alt": "A check being handed across a kitchen counter next to a signed contract and a calculator"

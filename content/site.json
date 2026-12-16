@@ -11,10 +11,17 @@
   "perPage": 9,
   "ogDefault": "assets/img/og-default.png",
   "author": {
-    "name": "ProjectCostKit",
-    "bio": "ProjectCostKit builds free calculators and cost guides for home projects. Every formula is checked against manufacturer data or building code, and every price range links to its source.",
+    "name": "Shoaib Ahmad",
+    "bio": "Shoaib Ahmad is a web developer with more than four years of experience building websites and web tools for small businesses. He founded ProjectCostKit and builds, checks and maintains every calculator and cost guide on it.",
     "email": "hello@projectcostkit.com",
-    "sameAs": []
+    "sameAs": [],
+    "page": "author/shoaib-ahmad/",
+    "jobTitle": "Web developer, founder of ProjectCostKit",
+    "knowsAbout": [
+      "Home project material estimating",
+      "Home improvement cost data",
+      "Calculator and web tool development"
+    ]
   },
   "whatsapp": {
     "number": "923020074606",
@@ -35,14 +42,14 @@
   "toolsText": "Each one remembers your last numbers, so you can come back to them.",
   "startText": "Good first reads if you are planning a project this season.",
   "popularTools": [
-    "paint-calculator",
-    "flooring-calculator",
-    "concrete-calculator",
-    "mulch-calculator",
-    "tile-calculator",
-    "fence-calculator",
-    "gravel-calculator",
     "baseboard-calculator",
+    "flooring-calculator",
+    "fence-calculator",
+    "tile-calculator",
+    "mulch-calculator",
+    "post-hole-concrete-calculator",
+    "paint-calculator",
+    "concrete-calculator",
     "square-footage-calculator"
   ],
   "toolsPage": {
@@ -87,12 +94,18 @@
         "src600": "/assets/img/heroes/painting-800.webp",
         "w": 1600,
         "h": 900
-      }
+      },
+      "pinned": [
+        "paint-calculator",
+        "cost-to-paint-a-room",
+        "exterior-paint-calculator",
+        "primer-calculator"
+      ]
     },
     {
       "slug": "flooring",
       "name": "Flooring & Tile",
-      "navLabel": "Flooring",
+      "navLabel": "Flooring & Tile",
       "title": "Flooring and tile calculators",
       "seoTitle": "Flooring, Tile and Grout Calculators",
       "color": "#8F5F2A",
@@ -104,12 +117,18 @@
         "src600": "/assets/img/heroes/flooring-800.webp",
         "w": 1600,
         "h": 900
-      }
+      },
+      "pinned": [
+        "baseboard-calculator",
+        "flooring-calculator",
+        "tile-calculator",
+        "carpet-calculator"
+      ]
     },
     {
       "slug": "outdoor",
       "name": "Outdoor & Yard",
-      "navLabel": "Outdoor",
+      "navLabel": "Outdoor & Yard",
       "title": "Outdoor and yard project calculators",
       "seoTitle": "Mulch, Gravel, Fence, Deck and Paver Calculators",
       "color": "#2C7A4B",
@@ -121,12 +140,18 @@
         "src600": "/assets/img/heroes/outdoor-800.webp",
         "w": 1600,
         "h": 900
-      }
+      },
+      "pinned": [
+        "fence-calculator",
+        "mulch-calculator",
+        "topsoil-calculator",
+        "gravel-calculator"
+      ]
     },
     {
       "slug": "building",
       "name": "Concrete & Walls",
-      "navLabel": "Building",
+      "navLabel": "Concrete & Walls",
       "title": "Concrete, drywall and wall calculators",
       "seoTitle": "Concrete, Drywall and Wallpaper Calculators",
       "color": "#566676",
@@ -138,7 +163,13 @@
         "src600": "/assets/img/heroes/building-800.webp",
         "w": 1600,
         "h": 900
-      }
+      },
+      "pinned": [
+        "post-hole-concrete-calculator",
+        "concrete-calculator",
+        "square-footage-calculator",
+        "drywall-calculator"
+      ]
     },
     {
       "slug": "for-pros",
@@ -155,7 +186,13 @@
         "src600": "/assets/img/heroes/for-pros-800.webp",
         "w": 1600,
         "h": 900
-      }
+      },
+      "pinned": [
+        "contractor-hourly-rate-calculator",
+        "painting-estimate-calculator",
+        "markup-vs-margin-calculator",
+        "free-estimate-template"
+      ]
     }
   ],
   "newsletter": {
@@ -165,6 +202,6 @@
     "text": "One short email when a new calculator or guide goes up. No spam."
   },
   "disclaimer": "Calculators and price ranges are for planning only. Materials, labor rates and codes vary by region, so confirm quantities with your supplier and get written quotes before you start.",
-  "headCode": "<meta name=\"p:domain_verify\" content=\"7130923eb05b0731f9924777936a5bf7\"/><script async src=\"https://www.googletagmanager.com/gtag/js?id=G-M9FRJ53HFT\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\"js\",new Date());gtag(\"config\",\"G-M9FRJ53HFT\");</script>",
+  "headCode": "<meta name=\"p:domain_verify\" content=\"7130923eb05b0731f9924777936a5bf7\"/><script async src=\"https://www.googletagmanager.com/gtag/js?id=G-M9FRJ53HFT\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\"consent\",\"default\",{ad_storage:\"denied\",ad_user_data:\"denied\",ad_personalization:\"denied\",analytics_storage:\"denied\",region:[\"AT\",\"BE\",\"BG\",\"HR\",\"CY\",\"CZ\",\"DK\",\"EE\",\"FI\",\"FR\",\"DE\",\"GR\",\"HU\",\"IE\",\"IT\",\"LV\",\"LT\",\"LU\",\"MT\",\"NL\",\"PL\",\"PT\",\"RO\",\"SK\",\"SI\",\"ES\",\"SE\",\"IS\",\"LI\",\"NO\",\"GB\",\"CH\"]});gtag(\"js\",new Date());var pckCfg={};try{if(localStorage.getItem(\"pck:internal\")===\"1\")pckCfg.traffic_type=\"internal\"}catch(e){}gtag(\"config\",\"G-M9FRJ53HFT\",pckCfg);</script>",
   "bodyCode": ""
 }

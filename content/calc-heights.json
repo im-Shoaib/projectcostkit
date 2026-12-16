@@ -1,0 +1,392 @@
+{
+ "baseboard-calculator": [
+  1949,
+  1508,
+  955
+ ],
+ "board-foot-calculator": [
+  1116,
+  904,
+  573
+ ],
+ "brick-calculator": [
+  1307,
+  1094,
+  602
+ ],
+ "carpet-calculator": [
+  1408,
+  1193,
+  691
+ ],
+ "concrete-block-calculator": [
+  1210,
+  903,
+  602
+ ],
+ "concrete-calculator": [
+  1236,
+  940,
+  573
+ ],
+ "concrete-patio-vs-pavers": [
+  1415,
+  1182,
+  726
+ ],
+ "contractor-hourly-rate-calculator": [
+  1262,
+  945,
+  584
+ ],
+ "contractor-invoice-template": [
+  2936,
+  1980,
+  1894
+ ],
+ "contractor-overhead-calculator": [
+  1688,
+  1281,
+  724
+ ],
+ "contractor-profit-margin": [
+  761,
+  566,
+  477
+ ],
+ "cost-to-build-a-deck": [
+  985,
+  790,
+  570
+ ],
+ "cost-to-paint-a-room": [
+  1413,
+  1132,
+  640
+ ],
+ "cost-to-paint-house-exterior": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-arizona": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-california": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-colorado": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-florida": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-georgia": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-illinois": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-indiana": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-maryland": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-massachusetts": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-michigan": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-missouri": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-new-jersey": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-new-york": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-north-carolina": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-ohio": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-pennsylvania": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-tennessee": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-texas": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-virginia": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-exterior-wisconsin": [
+  835,
+  602,
+  495
+ ],
+ "cost-to-paint-house-interior": [
+  1413,
+  1132,
+  640
+ ],
+ "cost-to-paint-kitchen-cabinets": [
+  1440,
+  1056,
+  704
+ ],
+ "cost-to-pour-concrete-driveway": [
+  1236,
+  940,
+  573
+ ],
+ "cost-to-tile-bathroom": [
+  1173,
+  1083,
+  633
+ ],
+ "deck-board-calculator": [
+  1315,
+  1103,
+  670
+ ],
+ "deck-stain-calculator": [
+  1294,
+  1166,
+  656
+ ],
+ "drywall-calculator": [
+  1275,
+  976,
+  643
+ ],
+ "exterior-paint-calculator": [
+  1479,
+  1175,
+  686
+ ],
+ "fence-calculator": [
+  1590,
+  1183,
+  749
+ ],
+ "fence-cost-per-foot": [
+  1590,
+  1183,
+  749
+ ],
+ "fence-stain-calculator": [
+  1166,
+  951,
+  594
+ ],
+ "flooring-calculator": [
+  1060,
+  848,
+  525
+ ],
+ "free-estimate-template": [
+  2457,
+  1628,
+  1603
+ ],
+ "grass-seed-calculator": [
+  1173,
+  927,
+  546
+ ],
+ "gravel-calculator": [
+  1172,
+  887,
+  529
+ ],
+ "grout-calculator": [
+  1026,
+  785,
+  543
+ ],
+ "handyman-pricing-calculator": [
+  1056,
+  949,
+  532
+ ],
+ "hardwood-floor-refinishing-cost": [
+  1084,
+  815,
+  602
+ ],
+ "house-cleaning-pricing-calculator": [
+  1286,
+  978,
+  546
+ ],
+ "insulation-calculator": [
+  1041,
+  911,
+  651
+ ],
+ "laminate-vs-vinyl-plank-cost": [
+  1287,
+  1067,
+  579
+ ],
+ "lawn-fertilizer-calculator": [
+  1000,
+  695,
+  525
+ ],
+ "lawn-mowing-pricing": [
+  1241,
+  1057,
+  643
+ ],
+ "markup-vs-margin-calculator": [
+  761,
+  566,
+  477
+ ],
+ "mulch-calculator": [
+  1331,
+  1084,
+  592
+ ],
+ "paint-calculator": [
+  1345,
+  1002,
+  663
+ ],
+ "painting-estimate-calculator": [
+  1578,
+  1238,
+  670
+ ],
+ "paver-calculator": [
+  1415,
+  1182,
+  726
+ ],
+ "post-hole-concrete-calculator": [
+  1104,
+  782,
+  525
+ ],
+ "pressure-washing-pricing": [
+  1376,
+  1200,
+  709
+ ],
+ "primer-calculator": [
+  868,
+  694,
+  477
+ ],
+ "raised-bed-soil-calculator": [
+  1457,
+  1213,
+  757
+ ],
+ "retaining-wall-block-calculator": [
+  1559,
+  1129,
+  716
+ ],
+ "roof-replacement-cost": [
+  1289,
+  1005,
+  709
+ ],
+ "roofing-calculator": [
+  1334,
+  1180,
+  760
+ ],
+ "self-leveler-calculator": [
+  964,
+  697,
+  525
+ ],
+ "sod-calculator": [
+  1449,
+  1068,
+  622
+ ],
+ "square-footage-calculator": [
+  1022,
+  824,
+  480
+ ],
+ "stair-calculator": [
+  1127,
+  793,
+  643
+ ],
+ "thinset-calculator": [
+  908,
+  743,
+  546
+ ],
+ "tile-calculator": [
+  1173,
+  1083,
+  633
+ ],
+ "topsoil-calculator": [
+  1472,
+  1188,
+  713
+ ],
+ "underlayment-calculator": [
+  1203,
+  944,
+  653
+ ],
+ "wallpaper-calculator": [
+  1113,
+  918,
+  570
+ ]
+}

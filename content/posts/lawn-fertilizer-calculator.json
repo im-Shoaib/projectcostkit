@@ -3,11 +3,12 @@
   "slug": "lawn-fertilizer-calculator",
   "description": "Work out pounds and bags of lawn fertilizer from nitrogen rate and bag percent, with a worked example and spreader tips.",
   "category": "outdoor",
-  "date": "2026-12-27",
+  "date": "2027-01-27",
   "status": "published",
   "cover": {
     "src": "/assets/img/posts/cover-lawn-fertilizer-calculator-1200x675.webp",
     "src600": "/assets/img/posts/cover-lawn-fertilizer-calculator-600x338.webp",
+    "src900": "/assets/img/posts/cover-lawn-fertilizer-calculator-900x506.webp",
     "w": 1200,
     "h": 675,
     "alt": "A broadcast spreader and a bag of fertilizer on a front lawn, with a tape measure in the grass"
