@@ -248,7 +248,8 @@
       var canonical = abs(o.path === 'index.html' ? '' : o.path);
       if (o.path === '') canonical = baseUrl + '/';
       var title = o.title;
-      var head = '<!doctype html><html lang="' + esc(site.language || 'en') + '" data-root="' + pre + '"><head>' +
+      // Light theme by default; dark only when the visitor picks it with the toggle (saved in localStorage).
+      var head = '<!doctype html><html lang="' + esc(site.language || 'en') + '" data-root="' + pre + '" data-theme="light"><head>' +
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<title>' + esc(title) + '</title>' +
         '<meta name="description" content="' + esc(o.description || site.description || '') + '">' +
