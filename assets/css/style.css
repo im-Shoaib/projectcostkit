@@ -669,3 +669,5 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 
 
+@media (min-width: 1100px) { .post:has(> .post-hero.is-calc) .post-side { grid-row: 3; padding-top: 28px; } }
+
