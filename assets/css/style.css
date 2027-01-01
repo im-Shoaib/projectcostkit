@@ -669,7 +669,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 
 
-@media (min-width: 1100px) { .post:has(> .post-hero.is-calc) .post-side { grid-row: 3; padding-top: 28px; } @media (min-width: 1100px) { .post:not(:has(> .post-hero.is-calc)) > .post-head { grid-column: 1 / -1; } .post:not(:has(> .post-hero.is-calc)) > .post-head h1 { max-width: 980px; } .post:not(:has(> .post-hero.is-calc)) > .post-head .post-lead { max-width: 880px; } .post:not(:has(> .post-hero.is-calc)) > .post-hero { grid-column: 1 / -1; } .post:not(:has(> .post-hero.is-calc)) .post-cover { aspect-ratio: 21 / 9; } .post:not(:has(> .post-hero.is-calc)) .post-side { grid-row: 3; padding-top: 28px; } } }
+@media (min-width: 1100px) { .post:has(> .post-hero.is-calc) .post-side { grid-row: 3; padding-top: 28px; } @media (min-width: 1100px) { .post:not(:has(> .post-hero.is-calc)) > .post-head { grid-column: 1 / -1; } .post:not(:has(> .post-hero.is-calc)) > .post-head h1 { max-width: 980px; } .post:not(:has(> .post-hero.is-calc)) > .post-head .post-lead { max-width: 880px; } .post:not(:has(> .post-hero.is-calc)) > .post-hero { grid-column: 1 / -1; } .post:not(:has(> .post-hero.is-calc)) .post-cover { aspect-ratio: 21 / 9; max-width: none; width: 100%; } .post:not(:has(> .post-hero.is-calc)) .post-side { grid-row: 3; padding-top: 28px; } } }
 
 @media (min-width: 1100px) { .post:has(> .post-hero.is-calc) > .post-head { grid-column: 1 / -1; } .post:has(> .post-hero.is-calc) .post-head.has-thumb { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; } }
 
