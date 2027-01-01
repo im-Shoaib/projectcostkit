@@ -647,8 +647,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   .post-hero .post-cover { width: 100%; max-width: none; }
   .post > .post-layout { display: contents; }
   .post-main { grid-column: 1; grid-row: 3; min-width: 0; padding: 28px 0 70px; }
-  .post-side { grid-column: 2; grid-row: 1 / span 3; display: block; position: sticky; top: 96px; min-width: 0; padding-top: 44px; }
-  .post-side .toc { margin: 0; }
+  .post-side { grid-column: 2; grid-row: 1 / span 3; display: block; position: sticky; top: 96px; min-width: 0; padding-top: 44px; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; }
+  .post-side .toc { margin: 0; position: static; }
   .toc-inline { display: none; }
   .keep-reading { max-width: 1180px; margin: 0 auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
 }
