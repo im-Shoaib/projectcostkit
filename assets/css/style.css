@@ -603,7 +603,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 }
 
 /* ---------- blog article measure, tables, FAQ ---------- */
-@media (min-width: 1100px) { .article-layout { grid-template-columns: minmax(0, 730px) 240px; gap: 56px; } }
+@media (min-width: 1100px) { .post-layout { grid-template-columns: minmax(0, 730px) 260px; } }.wrap-post .post-head { max-width: 730px; }
 .prose h2 { margin: 1.55em 0 .55em; }
 .prose h3 { margin: 1.35em 0 .45em; }
 .prose a { overflow-wrap: break-word; }
