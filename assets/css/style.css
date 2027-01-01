@@ -627,3 +627,38 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   .prose td:first-child { background: var(--surface-2); font-weight: 650; color: var(--navy); text-align: left; }
   .prose td:first-child::before { content: none; }
 }
+
+/* ---------- blog post: balanced article + rail ---------- */
+.rail-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 18px 20px; margin-top: 18px; }
+.rail-card h2 { font-size: 1rem; margin: 0 0 12px; color: var(--navy); }
+.rail-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rail-card li a { font-weight: 600; line-height: 1.4; text-decoration: none; }
+.rail-card li a:hover { text-decoration: underline; }
+.rail-card li span, .rail-author p span { display: block; margin-top: 3px; font-size: .85rem; color: var(--muted); }
+.rail-author p { margin: 0; }
+.rail-author p a { font-weight: 650; text-decoration: none; }
+@media (min-width: 1100px) {
+  .post { display: grid; grid-template-columns: minmax(0, 730px) 320px; column-gap: 48px; justify-content: center; align-items: start; max-width: 1180px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+  .post > .post-head { grid-column: 1; grid-row: 1; width: auto; max-width: none; margin: 0; padding: 44px 0 0; }
+  .post-head.wrap-post > * { max-width: none; }
+  .post-head.has-thumb { grid-template-columns: minmax(0, 1fr) 230px; gap: 28px; }
+  .post > .post-hero { grid-column: 1; grid-row: 2; width: auto; max-width: none; margin: 0; padding: 24px 0 0; }
+  .post > .post-hero.is-calc { grid-column: 1 / -1; }
+  .post-hero .post-cover { width: 100%; max-width: none; }
+  .post > .post-layout { display: contents; }
+  .post-main { grid-column: 1; grid-row: 3; min-width: 0; padding: 28px 0 70px; }
+  .post-side { grid-column: 2; grid-row: 1 / span 3; display: block; position: sticky; top: 96px; min-width: 0; padding-top: 44px; }
+  .post-side .toc { margin: 0; }
+  .toc-inline { display: none; }
+  .keep-reading { max-width: 1180px; margin: 0 auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
+}
+@media (max-width: 1099px) {
+  .post { display: block; max-width: 760px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+  .post > .post-head, .post > .post-hero { width: auto; max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+  .post-head.wrap-post > *, .post-hero .post-cover { max-width: none; }
+  .post > .post-layout { display: block; }
+  .post-main { min-width: 0; padding-left: 0; padding-right: 0; }
+  .post-side { display: block; position: static; padding: 0 0 48px; }
+  .post-side .toc { display: none; }
+}
+@media print { .post { display: block; } .post-side { display: none; } }
