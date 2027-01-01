@@ -615,7 +615,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .prose th, .prose td { padding: 10px 12px; white-space: normal; overflow-wrap: break-word; vertical-align: top; }
 .prose th { line-height: 1.35; }
 .prose td.num, .prose th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.prose td.hl { background: color-mix(in srgb, var(--tape) 22%, transparent); font-weight: 700; color: var(--navy); }
+.prose td.hl { background: color-mix(in srgb, var(--tape) 38%, transparent); font-weight: 700; color: var(--navy); }
 @media (max-width: 640px) {
   .table-wrap { border: 0; border-radius: 0; background: transparent; overflow-x: visible; }
   .prose table, .prose tbody, .prose tr, .prose td { display: block; width: 100%; }
