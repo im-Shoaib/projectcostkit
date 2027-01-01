@@ -447,10 +447,8 @@
         p.takeaways.map(function (t) { return '<li>' + esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>') + '</li>'; }).join('') + '</ul></aside>' : '';
       var toc = r.toc.length > 2 ? '<nav class="toc" aria-label="On this page"><details open><summary>On this page</summary><ol>' +
         r.toc.map(function (t) { return '<li><a href="#' + t.id + '">' + esc(t.text) + '</a></li>'; }).join('') + '</ol></details></nav>' : '';
-      var rel = related(p);
-      var railHtml = (rel.length ? '<section class="rail-card" aria-label="Keep reading"><h2>Keep reading</h2><ul>' + rel.map(function (q) { return '<li><a href="' + pre + postPath(q) + '">' + esc(q.title) + '</a>' + (catName(q.category) ? '<span>' + esc(catName(q.category)) + '</span>' : '') + '</li>'; }).join('') + '</ul></section>' : '') + (site.author && site.author.name ? '<section class="rail-card rail-author" aria-label="About the author"><h2>About the author</h2><p><a href="' + pre + authorPath() + '">' + esc(site.author.name) + '</a>' + (site.author.jobTitle ? '<span>' + esc(site.author.jobTitle) + '</span>' : '') + '</p></section>' : ''); var relHtml = rel.length ? '<section class="keep-reading wrap" aria-labelledby="kr-h"><h2 id="kr-h">Keep reading</h2><div class="grid grid-3">' +
-        rel.map(function (q) { return card(q, pre); }).join('') + '</div></section>' : '';
-      var body = '<article class="post" style="--c:' + esc(catColor(p.category)) + '">' +
+      var rel = related(p);   var relHtml = rel.length ? '<section class="keep-reading wrap" aria-labelledby="kr-h"><h2 id="kr-h">Keep reading</h2><div class="grid grid-3">' +     rel.map(function (q) { return card(q, pre); }).join('') + '</div></section>' : '';
+        var body = '<article class="post" style="--c:' + esc(catColor(p.category)) + '">' +
         (p.tool && p.cover && p.cover.src
           ? '<header class="post-head wrap-post has-thumb"><div class="post-head-text">' + crumbs + '<h1>' + esc(p.title) + '</h1>' +
             (p.description ? '<p class="post-lead">' + esc(p.description) + '</p>' : '') + meta + '</div>' +
@@ -462,7 +460,7 @@
         '<div class="post-layout wrap">' +
         '<div class="post-main">' + takeaways + (toc ? '<div class="toc-inline">' + toc + '</div>' : '') +
         '<div class="prose">' + r.html + '</div>' + share(p) + '</div>' +
-        '<aside class="post-side">' + toc + railHtml + '</aside>' +
+        '<aside class="post-side">' + toc + '</aside>' +
         '</div></article>' + relHtml;
       var img = postImage(p);
       var ld = [
