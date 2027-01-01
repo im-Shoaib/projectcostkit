@@ -145,7 +145,7 @@
           return '<a href="' + esc(href) + '"' + (title ? ' title="' + esc(title) + '"' : '') + (ext ? ' rel="noopener" target="_blank"' : '') + '>' + text + '</a>';
         },
         table: function (header, body) {
-          return '<div class="table-wrap"><table><thead>' + header + '</thead><tbody>' + body + '</tbody></table></div>\n';
+          var heads = []; header.replace(/<th[^>]*>([\s\S]*?)<\/th>/g, function (m, c) { heads.push(stripTags(c)); return m; }); var widths = { 2: [55, 45], 3: [40, 30, 30], 4: [28, 24, 24, 24], 5: [24, 19, 19, 19, 19] }[heads.length] || heads.map(function () { return Math.floor(100 / heads.length); }); var isNum = function (s) { s = stripTags(s); return /^[-–—$£€]?\d/.test(s) && !/[a-z]{3,}/i.test(s.replace(/\bto\b/gi, '')); }; var rows = []; body.replace(/<tr>([\s\S]*?)<\/tr>/g, function (m, row) { var cells = []; row.replace(/<td[^>]*>([\s\S]*?)<\/td>/g, function (mm, c) { cells.push(c); return mm; }); rows.push(cells); return m; }); var numCol = heads.map(function (h, i) { var n = 0, t = 0; rows.forEach(function (r) { if (r[i] != null && stripTags(r[i]) !== '-' && stripTags(r[i]) !== '') { t++; if (isNum(r[i])) n++; } }); return i > 0 && t > 0 && n / t >= 0.6; }); var hi = 0; header = header.replace(/<th([^>]*)>/g, function (m, a) { return '<th' + a + (numCol[hi++] ? ' class="num"' : '') + '>'; }); body = rows.map(function (r) { return '<tr>' + r.map(function (c, i) { var cls = []; if (isNum(c)) cls.push('num'); if (isNum(c) && /<strong>/.test(c)) cls.push('hl'); return '<td data-label="' + esc(heads[i] || '') + '"' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join(''); return '<div class="table-wrap"><table><colgroup>' + widths.map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><thead>' + header + '</thead><tbody>' + body + '</tbody></table></div>';
         }
       };
       if (M) { M.use({ renderer: renderer }); return function (s) { return M.parse(s || ''); }; }
@@ -444,7 +444,7 @@
         hero = '<figure class="post-cover">' + coverFigure(p, pre, { eager: true }) + '</figure>';
       }
       var takeaways = (p.takeaways && p.takeaways.length) ? '<aside class="takeaways" aria-label="The short version"><h2>The short version</h2><ul>' +
-        p.takeaways.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></aside>' : '';
+        p.takeaways.map(function (t) { return '<li>' + esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>') + '</li>'; }).join('') + '</ul></aside>' : '';
       var toc = r.toc.length > 2 ? '<nav class="toc" aria-label="On this page"><details open><summary>On this page</summary><ol>' +
         r.toc.map(function (t) { return '<li><a href="#' + t.id + '">' + esc(t.text) + '</a></li>'; }).join('') + '</ol></details></nav>' : '';
       var rel = related(p);
